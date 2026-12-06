@@ -19,6 +19,7 @@
     .m-pert { --c: var(--pert); --cs: var(--pert-soft); }
     .m-inv { --c: var(--inv); --cs: var(--inv-soft); }
     .m-dec { --c: var(--dec); --cs: var(--dec-soft); }
+    .m-col { --c: var(--col); --cs: var(--col-soft); }
   </style>
 </head>
 <body>
@@ -30,6 +31,7 @@
         <a href="pages/pert.html">PERT/CPM</a>
         <a href="pages/inventario.html">Inventarios</a>
         <a href="pages/decisiones.html">Teoría de decisiones</a>
+        <a href="pages/colas.html">Teoría de colas</a>
       </nav>
     </div>
   </header>
@@ -37,7 +39,7 @@
   <main class="container">
     <section class="hero">
       <h1>Investigación Operativa II</h1>
-      <p>Tres herramientas para decidir mejor: planificar proyectos, controlar inventarios y elegir entre alternativas bajo incertidumbre.</p>
+      <p>Cuatro herramientas para decidir mejor: planificar proyectos, controlar inventarios, elegir entre alternativas bajo incertidumbre y reducir los tiempos de espera.</p>
       <p style="margin-top:14px">
         <span class="status"><span class="dot" id="dbDot"></span><span id="dbTexto">Comprobando base de datos…</span></span>
       </p>
@@ -76,6 +78,18 @@
           <li>Maximax, Maximin, Hurwicz, Laplace, Savage</li>
           <li>Valor monetario esperado</li>
           <li>Árboles de decisión</li>
+        </ul>
+        <span class="ir">Abrir módulo →</span>
+      </a>
+
+      <a class="card modulo m-col" href="pages/colas.html">
+        <div class="ico">C</div>
+        <h2>Teoría de colas</h2>
+        <p>Líneas de espera y capacidad de servicio.</p>
+        <ul>
+          <li>M/M/1, M/G/1, M/M/s y población finita</li>
+          <li>Utilización, L, Lq, W y Wq</li>
+          <li>Costo total y número óptimo de servidores</li>
         </ul>
         <span class="ir">Abrir módulo →</span>
       </a>

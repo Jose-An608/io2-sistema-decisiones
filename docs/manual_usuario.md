@@ -6,7 +6,7 @@ Sistema de apoyo a la toma de decisiones · Investigación Operativa II
 
 1. **Sistema en línea**: abrir **https://io2-sistema-decisiones.onrender.com**. Al usar el plan gratuito, el servicio se suspende tras 15 minutos sin uso y la primera visita puede tardar cerca de un minuto en cargar; esperar sin recargar la página.
 2. **Instalación local** (opcional): tener el servidor en marcha (`npm start`) y la base de datos creada (ver `README.md`), y abrir **http://localhost:3000**.
-3. El portal muestra tres tarjetas: **PERT/CPM**, **Inventarios** y **Teoría de decisiones**.
+3. El portal muestra cuatro tarjetas: **PERT/CPM**, **Inventarios**, **Teoría de decisiones** y **Teoría de colas**.
 4. Cada módulo tiene su propia página; el enlace superior permite volver al portal.
 
 **Convenciones generales**
@@ -131,7 +131,40 @@ Pestañas: **Planificación** y **Gantt y seguimiento**.
 
 ---
 
-## 5. Problemas frecuentes
+## 5. Módulo Teoría de colas
+
+Sirve para analizar una línea de espera (cajas de un banco o supermercado, un cajero automático, máquinas que se averían) y decidir cuántos servidores conviene tener.
+
+### 5.1 Datos del sistema
+
+1. **Nombre y descripción** del escenario (el nombre es necesario solo para guardar).
+2. **Modelo**:
+   - **Modelo básico (M/M/1)**: un servidor; llegadas de Poisson y servicio exponencial. Requiere λ < μ.
+   - **Modelo generalizado (M/G/1)**: un servidor con servicio no exponencial; se ingresa además la desviación estándar **σ** del tiempo de servicio.
+   - **S servidores idénticos (M/M/s)**: una cola atendida por **s** servidores iguales. Requiere λ < s·μ.
+   - **Población finita (M/M/1/N)**: un servidor y **N** clientes posibles; aquí **λ es la tasa de cada cliente** que está fuera del sistema.
+3. **Unidad de tiempo** (segundo, minuto, hora o día): λ y μ deben estar expresados en esa unidad (por ejemplo, clientes por hora).
+4. **Datos**: tasa de llegadas **λ**, tasa de servicio **μ** y, según el modelo, **s**, **σ** o **N**. El sistema indica con un mensaje si los datos no son válidos o si el sistema no es estable (la cola crecería sin límite).
+5. **Costos (opcional)**: costo de cada servidor por unidad de tiempo **Cs**, costo de espera por cliente y unidad de tiempo **Cw**, y las unidades de tiempo que trabaja el sistema **h** (vacío = 1).
+
+### 5.2 Resultados
+
+Se calculan solos al cambiar un dato:
+
+- **Utilización (ρ)**, **P₀** (sistema vacío), **L** y **Lq** (clientes en el sistema y en la cola), **W** y **Wq** (tiempo en el sistema y en la cola, con su equivalencia en minutos, segundos u horas).
+- **Interpretación** en palabras, igual que las conclusiones de los ejercicios de clase.
+- **Probabilidad de n clientes** (tabla y gráfico) en los modelos M/M/1, M/M/s y M/M/1/N. En M/G/1 solo se conoce P₀ = 1 − ρ.
+- Si se ingresaron costos: **costo de los servidores**, **costo de la espera** y **costo total** = h · (Cs · s + Cw · L).
+- En M/M/1 y M/M/s, una **tabla de comparación** con distintos números de servidores: marca el escenario **Actual** y el de **Menor costo**, que es el equilibrio entre pagar más servidores y hacer esperar menos a los clientes.
+
+### 5.3 Escenarios y casos de práctica
+
+- **Casos de práctica**: carga cuatro ejemplos, uno por modelo. El cajero automático (M/M/1) y la tienda por departamentos (M/M/s) son los ejercicios vistos en clase y reproducen los resultados de POM-QM.
+- **Guardar**, **Nuevo**, **Eliminar** e **Imprimir informe** funcionan igual que en los otros módulos.
+
+---
+
+## 6. Problemas frecuentes
 
 | Problema | Solución |
 |---|---|

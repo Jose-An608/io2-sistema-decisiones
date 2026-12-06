@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teoría de colas | Sistema de Decisiones</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/colas.css">
+  <link rel="stylesheet" href="../css/print.css" media="print">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">IO</span> Sistema de Decisiones</a>
+      <nav class="nav">
+        <a href="../index.html">Inicio</a>
+        <a href="pert.html">PERT/CPM</a>
+        <a href="inventario.html">Inventarios</a>
+        <a href="decisiones.html">Teoría de decisiones</a>
+        <a href="colas.html" class="active">Teoría de colas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Teoría de colas</h1>
+    <p class="page-sub">Analiza una línea de espera: calcula la utilización, el número de clientes y los tiempos de espera, y decide cuántos servidores conviene tener.</p>
+
+    <section class="card toolbar no-print">
+      <div class="toolbar-select">
+        <label for="selEscenarios">Escenario guardado</label>
+        <select id="selEscenarios"></select>
+      </div>
+      <div class="toolbar-select toolbar-ejemplos">
+        <label for="selEjemplos">Casos de práctica</label>
+        <select id="selEjemplos"><option value="">— Cargar un ejemplo —</option></select>
+      </div>
+      <div class="toolbar-botones">
+        <button type="button" class="btn btn-ghost" id="btnNuevo">Nuevo</button>
+        <button type="button" class="btn" id="btnGuardar">Guardar</button>
+        <button type="button" class="btn btn-ghost" id="btnImprimir">Imprimir informe</button>
+        <button type="button" class="btn btn-danger" id="btnEliminar">Eliminar</button>
+      </div>
+    </section>
+
+    <!-- =============== 1. DATOS =============== -->
+    <section class="card seccion">
+      <h2>1. Sistema de colas</h2>
+      <div class="form-row">
+        <div class="campo-ancho">
+          <label for="qNombre">Nombre del escenario</label>
+          <input type="text" id="qNombre" data-k="nombre" maxlength="150" placeholder="Ej.: Cajas de la tienda">
+        </div>
+        <div>
+          <label for="qModelo">Modelo</label>
+          <select id="qModelo" data-k="modelo">
+            <option value="mm1">Modelo básico (M/M/1)</option>
+            <option value="mg1">Modelo generalizado (M/G/1)</option>
+            <option value="mms">S servidores idénticos (M/M/s)</option>
+            <option value="mm1n">Población finita (M/M/1/N)</option>
+          </select>
+        </div>
+        <div>
+          <label for="qUnidad">Unidad de tiempo</label>
+          <select id="qUnidad" data-k="unidad">
+            <option value="segundo">Segundo</option>
+            <option value="minuto">Minuto</option>
+            <option value="hora">Hora</option>
+            <option value="dia">Día</option>
+          </select>
+        </div>
+      </div>
+      <label for="qDescripcion">Descripción (opcional)</label>
+      <input type="text" id="qDescripcion" data-k="descripcion" maxlength="500" placeholder="Describe brevemente el sistema">
+
+      <div class="alert alert-ok ayuda-modelo" id="ayudaModelo"></div>
+
+      <h3 class="subtitulo">Datos</h3>
+      <div class="form-row">
+        <div>
+          <label for="qLambda" id="etqLambda">λ · Tasa de llegadas</label>
+          <input type="number" step="any" min="0" id="qLambda" data-k="lambda" placeholder="Ej.: 10">
+        </div>
+        <div>
+          <label for="qMu" id="etqMu">μ · Tasa de servicio de cada servidor</label>
+          <input type="number" step="any" min="0" id="qMu" data-k="mu" placeholder="Ej.: 12">
+        </div>
+        <div data-campo="servidores">
+          <label for="qServidores">s · Número de servidores</label>
+          <input type="number" step="1" min="1" id="qServidores" data-k="servidores" placeholder="Ej.: 4">
+        </div>
+        <div data-campo="sigma">
+          <label for="qSigma" id="etqSigma">σ · Desviación estándar del tiempo de servicio</label>
+          <input type="number" step="any" min="0" id="qSigma" data-k="sigma" placeholder="Ej.: 0.04">
+        </div>
+        <div data-campo="poblacion">
+          <label for="qPoblacion">N · Tamaño de la población</label>
+          <input type="number" step="1" min="1" id="qPoblacion" data-k="poblacion" placeholder="Ej.: 5">
+        </div>
+      </div>
+
+      <h3 class="subtitulo">Costos <span class="opcional">(opcional)</span></h3>
+      <p class="ayuda">Si los ingresas, se calcula el costo total y se compara cuántos servidores conviene tener: <strong>Ctotal = h · (Cs · s + Cw · L)</strong>.</p>
+      <div class="form-row">
+        <div>
+          <label for="qCs">Cs · Costo de cada servidor por unidad de tiempo</label>
+          <input type="number" step="any" min="0" id="qCs" data-k="costoServidor" placeholder="Ej.: 10">
+        </div>
+        <div>
+          <label for="qCw">Cw · Costo de espera por cliente y unidad de tiempo</label>
+          <input type="number" step="any" min="0" id="qCw" data-k="costoEspera" placeholder="Ej.: 20">
+        </div>
+        <div>
+          <label for="qH">h · Unidades de tiempo que trabaja el sistema</label>
+          <input type="number" step="any" min="0" id="qH" data-k="tiempoOperacion" placeholder="Ej.: 8 (vacío = 1)">
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== 2. RESULTADOS =============== -->
+    <section class="seccion">
+      <h2>2. Resultados</h2>
+      <p class="solo-impresion" id="infoImpresion"></p>
+      <div id="mensajeColas"></div>
+
+      <div id="resultadosColas" hidden>
+        <div class="card recomendacion" id="resumenColas"></div>
+
+        <div class="kpis" id="kpisColas"></div>
+
+        <div class="card seccion-interna" id="bloqueInterpretacion">
+          <h3>Interpretación</h3>
+          <ul class="interpretacion" id="listaInterpretacion"></ul>
+        </div>
+
+        <div class="grid grid-2 graficos">
+          <div class="card" id="bloqueDistribucion">
+            <h3>Probabilidad de n clientes en el sistema</h3>
+            <div id="tablaDistribucion"></div>
+            <p class="ayuda" id="notaDistribucion"></p>
+          </div>
+          <div class="card" id="bloqueGrafico"><div class="grafico"><canvas id="grafPn"></canvas></div></div>
+        </div>
+
+        <div class="card seccion-interna" id="bloqueCostos" hidden>
+          <h3>Costo del sistema actual</h3>
+          <div class="kpis kpis-costos" id="kpisCostos"></div>
+        </div>
+
+        <div class="card seccion-interna" id="bloqueComparacion" hidden>
+          <h3>¿Cuántos servidores conviene tener?</h3>
+          <div id="tablaComparacion"></div>
+          <p class="ayuda" id="notaComparacion"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="../js/common/api.js"></script>
+  <script src="../js/common/ui.js"></script>
+  <script src="../js/common/charts.js"></script>
+  <script src="../js/colas/colas.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => { Colas.iniciar(); });
+  </script>
+</body>
+</html>

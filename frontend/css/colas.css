@@ -1,0 +1,68 @@
+/* =====================================================
+   Estilos del módulo Teoría de colas
+   ===================================================== */
+[hidden] { display: none !important; }
+.nav a.active { background: var(--col-soft); color: var(--col); }
+.btn { background: var(--col); }
+.btn:hover { background: #0b5d73; }
+.btn-ghost { background: transparent; color: var(--col); }
+.btn-ghost:hover { background: var(--col-soft); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #a02e22; }
+input:focus, select:focus { outline-color: var(--col-soft); border-color: var(--col); }
+
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; margin-bottom: 10px; }
+.seccion { margin-bottom: 20px; }
+.seccion-interna { margin: 20px 0; }
+.subtitulo { margin-top: 22px; }
+.opcional { font-weight: 400; color: var(--ink-soft); font-size: .88rem; }
+.ayuda { color: var(--ink-soft); font-size: .9rem; margin: 0 0 12px; }
+
+/* ---------- Barra de herramientas ---------- */
+.toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+.toolbar-select { flex: 1 1 260px; max-width: 420px; }
+.toolbar-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.campo-ancho { grid-column: span 2; }
+@media (max-width: 640px) { .campo-ancho { grid-column: auto; } }
+
+.ayuda-modelo { margin: 14px 0 0; font-size: .92rem; background: var(--col-soft); border-color: #b6e0ea; color: #0b4a5c; }
+
+/* ---------- Resultados ---------- */
+.recomendacion { border-left: 5px solid var(--col); background: var(--col-soft); margin-bottom: 16px; }
+.recomendacion .titulo { color: var(--col); font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.recomendacion .principal { font-size: 1.4rem; font-weight: 700; margin: 4px 0; }
+.recomendacion p { margin: 0; color: var(--ink-soft); }
+
+.kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 4px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.kpi .etq { color: var(--ink-soft); font-size: .85rem; font-weight: 700; }
+.kpi .val { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.kpi .det { color: var(--ink-soft); font-size: .85rem; }
+.kpi.principal .val { color: var(--col); }
+.kpis-costos .kpi.total { border-color: var(--col); }
+.kpis-costos .kpi.total .val { color: var(--col); }
+
+.interpretacion { margin: 0; padding-left: 20px; }
+.interpretacion li { margin: 0 0 8px; }
+
+.graficos { margin-top: 20px; }
+.grafico { position: relative; height: 300px; }
+td.mejor, tr.optimo td { background: var(--col-soft); font-weight: 700; color: #0b4a5c; }
+tr.actual td:first-child { box-shadow: inset 3px 0 0 var(--col); }
+.solo-impresion { display: none; }
+
+/* ---------- Impresión del informe ---------- */
+@media print {
+  body { background: #fff; }
+  .topbar, .no-print, .btn { display: none !important; }
+  .container { padding: 0; max-width: none; }
+  .card, .kpi { box-shadow: none; break-inside: avoid; }
+  .solo-impresion { display: block; color: var(--ink-soft); margin: 0 0 12px; }
+  input, select { border: none; background: transparent; padding: 0; appearance: none; }
+  .page-sub, #selEscenarios { display: none; }
+  .ayuda-modelo { background: #fff; }
+}
+
+/* Las cabeceras conservan la notación (P(n), Lq, Wq) */
+th { text-transform: none; letter-spacing: 0; font-size: .85rem; }

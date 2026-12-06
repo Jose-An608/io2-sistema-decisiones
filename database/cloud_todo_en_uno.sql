@@ -1,7 +1,7 @@
 -- =====================================================
 -- Script único para bases en la nube (Azure SQL Database)
 -- Crea la base IO2_Sistema ANTES (portal de Azure) y conéctate a ella.
--- Equivale a 01 + 02 + 03 + 99 sin las instrucciones USE.
+-- Equivale a 01 + 02 + 03 + 04 + 99 sin las instrucciones USE.
 -- =====================================================
 
 -- >>>>> 01_schema_pert.sql
@@ -228,6 +228,38 @@ GO
 
 GO
 
+-- >>>>> 04_schema_colas.sql
+-- =====================================================
+-- 04_schema_colas.sql - Módulo Teoría de colas
+-- Ejecutar después de 00_create_database.sql
+-- Se puede ejecutar más de una vez (no duplica tablas)
+-- =====================================================
+-- Un escenario = un sistema de colas con sus datos de entrada y (opcionalmente) sus costos.
+-- Las medidas (ρ, P0, L, Lq, W, Wq...) NO se guardan: se calculan en el backend (services/colas.js).
+--   Modelo: mm1 (básico), mg1 (generalizado), mms (s servidores), mm1n (población finita)
+--   Lambda: tasa de llegadas (en mm1n, la de cada cliente) · Mu: tasa de servicio de cada servidor
+IF OBJECT_ID(N'dbo.EscenarioCola', N'U') IS NULL
+CREATE TABLE dbo.EscenarioCola (
+    IdEscenario     INT IDENTITY(1,1) CONSTRAINT PK_EscenarioCola PRIMARY KEY,
+    Nombre          NVARCHAR(150) NOT NULL,
+    Descripcion     NVARCHAR(500) NULL,
+    Modelo          VARCHAR(10)   NOT NULL
+                    CONSTRAINT CK_EscenarioCola_Modelo CHECK (Modelo IN ('mm1', 'mg1', 'mms', 'mm1n')),
+    Lambda          DECIMAL(18,6) NOT NULL CONSTRAINT CK_EscenarioCola_Lambda CHECK (Lambda > 0),
+    Mu              DECIMAL(18,6) NOT NULL CONSTRAINT CK_EscenarioCola_Mu CHECK (Mu > 0),
+    Servidores      INT           NOT NULL CONSTRAINT DF_EscenarioCola_Serv DEFAULT 1
+                    CONSTRAINT CK_EscenarioCola_Serv CHECK (Servidores >= 1),
+    Sigma           DECIMAL(18,6) NULL CONSTRAINT CK_EscenarioCola_Sigma CHECK (Sigma >= 0),   -- solo mg1
+    Poblacion       INT           NULL CONSTRAINT CK_EscenarioCola_Pob CHECK (Poblacion >= 1), -- solo mm1n
+    UnidadTiempo    VARCHAR(10)   NOT NULL CONSTRAINT DF_EscenarioCola_Unidad DEFAULT 'hora'
+                    CONSTRAINT CK_EscenarioCola_Unidad CHECK (UnidadTiempo IN ('segundo', 'minuto', 'hora', 'dia')),
+    CostoServidor   DECIMAL(18,4) NULL CONSTRAINT CK_EscenarioCola_Cs CHECK (CostoServidor >= 0),
+    CostoEspera     DECIMAL(18,4) NULL CONSTRAINT CK_EscenarioCola_Cw CHECK (CostoEspera >= 0),
+    TiempoOperacion DECIMAL(18,4) NULL CONSTRAINT CK_EscenarioCola_H CHECK (TiempoOperacion > 0),
+    FechaCreacion   DATETIME2     NOT NULL CONSTRAINT DF_EscenarioCola_Fecha DEFAULT SYSDATETIME()
+);
+GO
+
 -- >>>>> 99_seed_data.sql
 -- =====================================================
 -- 99_seed_data.sql - Datos de prueba de los 3 módulos
@@ -446,5 +478,28 @@ BEGIN
 END
 GO
 
+GO
+
+-- ---------- MÓDULO: TEORÍA DE COLAS ----------
+-- El cajero (M/M/1) y la tienda (M/M/s) son los ejercicios de clase (coinciden con POM-QM); los otros dos son propios.
+-- Se insertan en este orden para que el cajero aparezca primero en la lista del sistema.
+IF NOT EXISTS (SELECT 1 FROM dbo.EscenarioCola WHERE Nombre = N'Ejemplo: mantenimiento de 5 máquinas (M/M/1/N)')
+    INSERT INTO dbo.EscenarioCola (Nombre, Descripcion, Modelo, Lambda, Mu, Servidores, Sigma, Poblacion, UnidadTiempo, CostoServidor, CostoEspera, TiempoOperacion)
+    VALUES (N'Ejemplo: mantenimiento de 5 máquinas (M/M/1/N)', N'Ejemplo propio: 5 máquinas, cada una se avería en promedio 0.1 veces por hora; un técnico repara 0.5 por hora.', 'mm1n', 0.1, 0.5, 1, NULL, 5, 'hora', NULL, NULL, NULL);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.EscenarioCola WHERE Nombre = N'Ejemplo: taller de reparaciones (M/G/1)')
+    INSERT INTO dbo.EscenarioCola (Nombre, Descripcion, Modelo, Lambda, Mu, Servidores, Sigma, Poblacion, UnidadTiempo, CostoServidor, CostoEspera, TiempoOperacion)
+    VALUES (N'Ejemplo: taller de reparaciones (M/G/1)', N'Ejemplo propio: 10 trabajos por hora, el taller atiende 12 por hora y el tiempo de servicio varía poco (σ = 0.04 h).', 'mg1', 10, 12, 1, 0.04, NULL, 'hora', NULL, NULL, NULL);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.EscenarioCola WHERE Nombre = N'Ejemplo: tienda por departamentos (M/M/s)')
+    INSERT INTO dbo.EscenarioCola (Nombre, Descripcion, Modelo, Lambda, Mu, Servidores, Sigma, Poblacion, UnidadTiempo, CostoServidor, CostoEspera, TiempoOperacion)
+    VALUES (N'Ejemplo: tienda por departamentos (M/M/s)', N'Ejercicio 2 de clase: 4 cajas idénticas con λ = 1.84 y μ = 0.62 (datos ingresados en POM-QM). POM-QM: ρ = 0.74, Lq = 1.43, L = 4.39, Wq = 46.5 min, W = 143.27 min. Los costos son ilustrativos.', 'mms', 1.84, 0.62, 4, NULL, NULL, 'hora', 10, 20, 8);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.EscenarioCola WHERE Nombre = N'Ejemplo: cajero automático (M/M/1)')
+    INSERT INTO dbo.EscenarioCola (Nombre, Descripcion, Modelo, Lambda, Mu, Servidores, Sigma, Poblacion, UnidadTiempo, CostoServidor, CostoEspera, TiempoOperacion)
+    VALUES (N'Ejemplo: cajero automático (M/M/1)', N'Ejercicio 1 de clase: llegan 10 clientes por hora y el cajero atiende 12 por hora. POM-QM: ρ = 0.83, Lq = 4.17, L = 5, Wq = 0.42 h, W = 0.5 h.', 'mm1', 10, 12, 1, NULL, NULL, 'hora', NULL, NULL, NULL);
 GO
 

@@ -1,6 +1,6 @@
 -- =====================================================
--- 99_seed_data.sql - Datos de prueba de los 3 módulos
--- Ejecutar al final, después de los esquemas 01, 02 y 03
+-- 99_seed_data.sql - Datos de prueba de los 4 módulos
+-- Ejecutar al final, después de los esquemas 01, 02, 03 y 04
 -- =====================================================
 USE IO2_Sistema;
 GO
@@ -217,3 +217,27 @@ BEGIN
     JOIN dbo.Actividad_Pert p ON p.IdProyecto = @pert AND p.Codigo = v.Pred;
 END
 GO
+
+-- ---------- MÓDULO: TEORÍA DE COLAS ----------
+-- El cajero (M/M/1) y la tienda (M/M/s) son los ejercicios de clase (coinciden con POM-QM); los otros dos son propios.
+-- Se insertan en este orden para que el cajero aparezca primero en la lista del sistema.
+IF NOT EXISTS (SELECT 1 FROM dbo.EscenarioCola WHERE Nombre = N'Ejemplo: mantenimiento de 5 máquinas (M/M/1/N)')
+    INSERT INTO dbo.EscenarioCola (Nombre, Descripcion, Modelo, Lambda, Mu, Servidores, Sigma, Poblacion, UnidadTiempo, CostoServidor, CostoEspera, TiempoOperacion)
+    VALUES (N'Ejemplo: mantenimiento de 5 máquinas (M/M/1/N)', N'Ejemplo propio: 5 máquinas, cada una se avería en promedio 0.1 veces por hora; un técnico repara 0.5 por hora.', 'mm1n', 0.1, 0.5, 1, NULL, 5, 'hora', NULL, NULL, NULL);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.EscenarioCola WHERE Nombre = N'Ejemplo: taller de reparaciones (M/G/1)')
+    INSERT INTO dbo.EscenarioCola (Nombre, Descripcion, Modelo, Lambda, Mu, Servidores, Sigma, Poblacion, UnidadTiempo, CostoServidor, CostoEspera, TiempoOperacion)
+    VALUES (N'Ejemplo: taller de reparaciones (M/G/1)', N'Ejemplo propio: 10 trabajos por hora, el taller atiende 12 por hora y el tiempo de servicio varía poco (σ = 0.04 h).', 'mg1', 10, 12, 1, 0.04, NULL, 'hora', NULL, NULL, NULL);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.EscenarioCola WHERE Nombre = N'Ejemplo: tienda por departamentos (M/M/s)')
+    INSERT INTO dbo.EscenarioCola (Nombre, Descripcion, Modelo, Lambda, Mu, Servidores, Sigma, Poblacion, UnidadTiempo, CostoServidor, CostoEspera, TiempoOperacion)
+    VALUES (N'Ejemplo: tienda por departamentos (M/M/s)', N'Ejercicio 2 de clase: 4 cajas idénticas con λ = 1.84 y μ = 0.62 (datos ingresados en POM-QM). POM-QM: ρ = 0.74, Lq = 1.43, L = 4.39, Wq = 46.5 min, W = 143.27 min. Los costos son ilustrativos.', 'mms', 1.84, 0.62, 4, NULL, NULL, 'hora', 10, 20, 8);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.EscenarioCola WHERE Nombre = N'Ejemplo: cajero automático (M/M/1)')
+    INSERT INTO dbo.EscenarioCola (Nombre, Descripcion, Modelo, Lambda, Mu, Servidores, Sigma, Poblacion, UnidadTiempo, CostoServidor, CostoEspera, TiempoOperacion)
+    VALUES (N'Ejemplo: cajero automático (M/M/1)', N'Ejercicio 1 de clase: llegan 10 clientes por hora y el cajero atiende 12 por hora. POM-QM: ρ = 0.83, Lq = 4.17, L = 5, Wq = 0.42 h, W = 0.5 h.', 'mm1', 10, 12, 1, NULL, NULL, 'hora', NULL, NULL, NULL);
+GO
+
