@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Programación dinámica | Sistema de Decisiones</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/pd.css">
+  <link rel="stylesheet" href="../css/print.css" media="print">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">IO</span> Sistema de Decisiones</a>
+      <nav class="nav">
+        <a href="../index.html">Inicio</a>
+        <a href="pert.html">PERT/CPM</a>
+        <a href="inventario.html">Inventarios</a>
+        <a href="decisiones.html">Teoría de decisiones</a>
+        <a href="colas.html">Teoría de colas</a>
+        <a href="pronosticos.html">Pronósticos</a>
+        <a href="pd.html" class="active">Programación dinámica</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Programación dinámica</h1>
+    <p class="page-sub">Resuelve problemas por etapas con el principio de optimalidad de Bellman: ruta más corta, reparto de un recurso limitado (determinista o probabilístico) y carga de una mochila.</p>
+
+    <section class="card toolbar no-print">
+      <div class="toolbar-select">
+        <label for="selGuardados">Problema guardado</label>
+        <select id="selGuardados"></select>
+      </div>
+      <div class="toolbar-select">
+        <label for="selEjemplos">Casos de práctica</label>
+        <select id="selEjemplos"><option value="">— Cargar un ejemplo —</option></select>
+      </div>
+      <div class="toolbar-botones">
+        <button type="button" class="btn btn-ghost" id="btnNuevo">Nuevo</button>
+        <button type="button" class="btn" id="btnGuardar">Guardar</button>
+        <button type="button" class="btn btn-ghost" id="btnImprimir">Imprimir informe</button>
+        <button type="button" class="btn btn-danger" id="btnEliminar">Eliminar</button>
+      </div>
+    </section>
+
+    <div class="tabs no-print" role="tablist">
+      <button type="button" class="tab activa" data-tab="ruta" role="tab">Ruta más corta</button>
+      <button type="button" class="tab" data-tab="asignacion" role="tab">Asignación de recursos</button>
+      <button type="button" class="tab" data-tab="mochila" role="tab">Mochila</button>
+    </div>
+
+    <section class="card seccion">
+      <h2>1. Datos del problema</h2>
+      <div class="form-row">
+        <div class="campo-ancho">
+          <label for="pNombre">Nombre</label>
+          <input type="text" id="pNombre" data-c="nombre" maxlength="150" placeholder="Ej.: Ruta de distribución">
+        </div>
+        <div data-solo="ruta">
+          <label for="pOrigen">Nodo de origen</label>
+          <input type="text" id="pOrigen" data-c="origen" maxlength="50" placeholder="Ej.: A">
+        </div>
+        <div data-solo="ruta">
+          <label for="pDestino">Nodo de destino</label>
+          <input type="text" id="pDestino" data-c="destino" maxlength="50" placeholder="Ej.: J">
+        </div>
+        <div data-solo="ruta">
+          <label for="pSentido">Recursión</label>
+          <select id="pSentido" data-c="sentido">
+            <option value="atras">Hacia atrás (retroceso)</option>
+            <option value="adelante">Hacia adelante (avance)</option>
+          </select>
+        </div>
+        <div data-solo="ruta">
+          <label for="pObjetivoRuta">Objetivo</label>
+          <select id="pObjetivoRuta" data-c="objetivo">
+            <option value="min">Minimizar (ruta más corta)</option>
+            <option value="max">Maximizar (ruta más larga)</option>
+          </select>
+        </div>
+
+        <div data-solo="asignacion">
+          <label for="pRecurso">Recurso total disponible</label>
+          <input type="number" id="pRecurso" data-c="recurso" min="1" step="1" placeholder="Ej.: 3">
+        </div>
+        <div data-solo="asignacion">
+          <label for="pCombinar">Las contribuciones se…</label>
+          <select id="pCombinar" data-c="combinar">
+            <option value="suma">Suman (utilidades, ingresos, costos)</option>
+            <option value="producto">Multiplican (probabilidades)</option>
+          </select>
+        </div>
+        <div data-solo="asignacion">
+          <label for="pObjetivoAsig">Objetivo</label>
+          <select id="pObjetivoAsig" data-c="objetivo">
+            <option value="max">Maximizar</option>
+            <option value="min">Minimizar</option>
+          </select>
+        </div>
+        <div data-solo="asignacion">
+          <label for="pFuente">Rendimiento de cada etapa</label>
+          <select id="pFuente" data-c="fuente">
+            <option value="tabla">Se conoce (tabla de rendimientos)</option>
+            <option value="demanda">Demanda aleatoria (valor esperado)</option>
+          </select>
+        </div>
+        <div data-solo="demanda">
+          <label for="pPrecio">Ingreso por unidad vendida</label>
+          <input type="number" id="pPrecio" data-c="precio" step="any" min="0" placeholder="Ej.: 2">
+        </div>
+        <div data-solo="demanda">
+          <label for="pSobrante">Valor de cada unidad sobrante</label>
+          <input type="number" id="pSobrante" data-c="sobrante" step="any" min="0" placeholder="Ej.: 0.5">
+        </div>
+
+        <div data-solo="mochila">
+          <label for="pCapacidad">Capacidad total</label>
+          <input type="number" id="pCapacidad" data-c="capacidad" min="1" step="1" placeholder="Ej.: 4">
+        </div>
+      </div>
+      <label for="pDescripcion">Descripción (opcional)</label>
+      <input type="text" id="pDescripcion" data-c="descripcion" maxlength="500" placeholder="Describe brevemente el problema">
+      <div class="alert alert-ok ayuda-tipo" id="ayudaTipo"></div>
+    </section>
+
+    <!-- =============== DATOS: RUTA =============== -->
+    <section class="card seccion" data-solo="ruta">
+      <h2>2. Tramos de la red</h2>
+      <p class="ayuda">Un tramo por fila. Los tramos deben avanzar siempre hacia el destino: la red no puede tener ciclos.</p>
+      <div id="tablaArcos"></div>
+      <div class="acciones no-print">
+        <button type="button" class="btn btn-ghost btn-sm" data-accion="add-arco">+ Tramo</button>
+      </div>
+    </section>
+
+    <!-- =============== DATOS: ASIGNACIÓN =============== -->
+    <section class="card seccion" data-solo="asignacion">
+      <h2>2. Etapas</h2>
+      <p class="ayuda" id="ayudaEtapas"></p>
+      <div id="tablaEtapas"></div>
+      <div class="acciones no-print">
+        <button type="button" class="btn btn-ghost btn-sm" data-accion="add-etapa">+ Etapa</button>
+      </div>
+    </section>
+
+    <!-- =============== DATOS: MOCHILA =============== -->
+    <section class="card seccion" data-solo="mochila">
+      <h2>2. Artículos</h2>
+      <p class="ayuda">El peso debe ser un número entero. Deja el máximo vacío para que solo lo limite la capacidad.</p>
+      <div id="tablaArticulos"></div>
+      <div class="acciones no-print">
+        <button type="button" class="btn btn-ghost btn-sm" data-accion="add-articulo">+ Artículo</button>
+      </div>
+    </section>
+
+    <!-- =============== RESULTADOS =============== -->
+    <section class="seccion">
+      <h2>3. Resultados</h2>
+      <p class="solo-impresion" id="infoImpresion"></p>
+      <div id="mensaje"></div>
+
+      <div id="resultados" hidden>
+        <div class="card recomendacion" id="resumen"></div>
+
+        <div class="card seccion-interna">
+          <h3 id="tituloSolucion">Solución óptima</h3>
+          <div id="solucion"></div>
+        </div>
+
+        <div class="card seccion-interna" id="bloqueValores" hidden>
+          <h3>Rendimiento esperado de cada etapa</h3>
+          <div id="tablaValores"></div>
+          <p class="ayuda" id="notaValores"></p>
+        </div>
+
+        <div class="card seccion-interna">
+          <h3>Cálculos por etapa</h3>
+          <p class="ayuda" id="notaTablas"></p>
+          <div id="tablasEtapas"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/common/api.js"></script>
+  <script src="../js/common/ui.js"></script>
+  <script src="../js/pd/pd.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => { PD.iniciar(); });
+  </script>
+</body>
+</html>

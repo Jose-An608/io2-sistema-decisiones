@@ -1,6 +1,6 @@
 -- =====================================================
--- 99_seed_data.sql - Datos de prueba de los 4 módulos
--- Ejecutar al final, después de los esquemas 01, 02, 03 y 04
+-- 99_seed_data.sql - Datos de prueba de los 6 módulos
+-- Ejecutar al final, después de los esquemas 01, 02, 03, 04, 05 y 06
 -- =====================================================
 USE IO2_Sistema;
 GO
@@ -239,5 +239,385 @@ GO
 IF NOT EXISTS (SELECT 1 FROM dbo.EscenarioCola WHERE Nombre = N'Ejemplo: cajero automático (M/M/1)')
     INSERT INTO dbo.EscenarioCola (Nombre, Descripcion, Modelo, Lambda, Mu, Servidores, Sigma, Poblacion, UnidadTiempo, CostoServidor, CostoEspera, TiempoOperacion)
     VALUES (N'Ejemplo: cajero automático (M/M/1)', N'Ejercicio 1 de clase: llegan 10 clientes por hora y el cajero atiende 12 por hora. POM-QM: ρ = 0.83, Lq = 4.17, L = 5, Wq = 0.42 h, W = 0.5 h.', 'mm1', 10, 12, 1, NULL, NULL, 'hora', NULL, NULL, NULL);
+GO
+
+-- ---------- MÓDULO: PRONÓSTICOS ----------
+-- Casos de práctica del tema (los mismos que resuelven las diapositivas del curso).
+-- Se insertan en orden inverso para que el primero del tema aparezca primero en la lista.
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SeriePronostico WHERE Nombre = N'Ejemplo: grado de estrés de los trabajadores (regresión múltiple)')
+BEGIN
+    INSERT INTO dbo.SeriePronostico (Nombre, Descripcion, Tipo, Metodo, K, Alfa, Pesos, LongitudEstacion, PeriodosFuturos)
+    VALUES (N'Ejemplo: grado de estrés de los trabajadores (regresión múltiple)', N'Ejemplo de clase. El grado de estrés se explica por el tamaño de la empresa, los años en el puesto, el salario anual y la edad del trabajador (15 observaciones).', 'regresion', NULL, NULL, NULL, NULL, NULL, 1);
+    DECLARE @s INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Grado de estrés', 1, 0);
+    DECLARE @v1 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v1, 1, N'1', 101),
+        (@v1, 2, N'2', 60),
+        (@v1, 3, N'3', 10),
+        (@v1, 4, N'4', 27),
+        (@v1, 5, N'5', 89),
+        (@v1, 6, N'6', 60),
+        (@v1, 7, N'7', 16),
+        (@v1, 8, N'8', 184),
+        (@v1, 9, N'9', 34),
+        (@v1, 10, N'10', 17),
+        (@v1, 11, N'11', 78),
+        (@v1, 12, N'12', 141),
+        (@v1, 13, N'13', 11),
+        (@v1, 14, N'14', 104),
+        (@v1, 15, N'15', 76);
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Tamaño de la empresa', 0, 1);
+    DECLARE @v2 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v2, 1, N'1', 812),
+        (@v2, 2, N'2', 334),
+        (@v2, 3, N'3', 377),
+        (@v2, 4, N'4', 303),
+        (@v2, 5, N'5', 505),
+        (@v2, 6, N'6', 401),
+        (@v2, 7, N'7', 177),
+        (@v2, 8, N'8', 598),
+        (@v2, 9, N'9', 412),
+        (@v2, 10, N'10', 127),
+        (@v2, 11, N'11', 601),
+        (@v2, 12, N'12', 297),
+        (@v2, 13, N'13', 205),
+        (@v2, 14, N'14', 603),
+        (@v2, 15, N'15', 484);
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Años en el puesto', 0, 2);
+    DECLARE @v3 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v3, 1, N'1', 15),
+        (@v3, 2, N'2', 8),
+        (@v3, 3, N'3', 5),
+        (@v3, 4, N'4', 10),
+        (@v3, 5, N'5', 13),
+        (@v3, 6, N'6', 4),
+        (@v3, 7, N'7', 6),
+        (@v3, 8, N'8', 9),
+        (@v3, 9, N'9', 16),
+        (@v3, 10, N'10', 2),
+        (@v3, 11, N'11', 8),
+        (@v3, 12, N'12', 11),
+        (@v3, 13, N'13', 4),
+        (@v3, 14, N'14', 5),
+        (@v3, 15, N'15', 8);
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Salario anual', 0, 3);
+    DECLARE @v4 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v4, 1, N'1', 30),
+        (@v4, 2, N'2', 20),
+        (@v4, 3, N'3', 20),
+        (@v4, 4, N'4', 54),
+        (@v4, 5, N'5', 52),
+        (@v4, 6, N'6', 27),
+        (@v4, 7, N'7', 26),
+        (@v4, 8, N'8', 52),
+        (@v4, 9, N'9', 34),
+        (@v4, 10, N'10', 28),
+        (@v4, 11, N'11', 42),
+        (@v4, 12, N'12', 84),
+        (@v4, 13, N'13', 31),
+        (@v4, 14, N'14', 38),
+        (@v4, 15, N'15', 41);
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Edad', 0, 4);
+    DECLARE @v5 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v5, 1, N'1', 38),
+        (@v5, 2, N'2', 52),
+        (@v5, 3, N'3', 27),
+        (@v5, 4, N'4', 36),
+        (@v5, 5, N'5', 34),
+        (@v5, 6, N'6', 45),
+        (@v5, 7, N'7', 50),
+        (@v5, 8, N'8', 60),
+        (@v5, 9, N'9', 44),
+        (@v5, 10, N'10', 39),
+        (@v5, 11, N'11', 41),
+        (@v5, 12, N'12', 58),
+        (@v5, 13, N'13', 51),
+        (@v5, 14, N'14', 63),
+        (@v5, 15, N'15', 30);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SeriePronostico WHERE Nombre = N'Ejemplo: ventas de Novak Corporation (regresión múltiple)')
+BEGIN
+    INSERT INTO dbo.SeriePronostico (Nombre, Descripcion, Tipo, Metodo, K, Alfa, Pesos, LongitudEstacion, PeriodosFuturos)
+    VALUES (N'Ejemplo: ventas de Novak Corporation (regresión múltiple)', N'Ejemplo de clase. Las ventas se explican por el ingreso personal disponible y la tasa de desempleo (2000-2016). Con un ingreso de 1185 y una tasa de 7.8, el pronóstico de 2017 es de unos 32.5 millones.', 'regresion', NULL, NULL, NULL, NULL, NULL, 1);
+    DECLARE @s INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Ventas (millones)', 1, 0);
+    DECLARE @v1 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v1, 1, N'1', 8),
+        (@v1, 2, N'2', 8.2),
+        (@v1, 3, N'3', 8.5),
+        (@v1, 4, N'4', 9.2),
+        (@v1, 5, N'5', 10.2),
+        (@v1, 6, N'6', 11.4),
+        (@v1, 7, N'7', 12.8),
+        (@v1, 8, N'8', 13.6),
+        (@v1, 9, N'9', 14.6),
+        (@v1, 10, N'10', 16.4),
+        (@v1, 11, N'11', 17.8),
+        (@v1, 12, N'12', 18.6),
+        (@v1, 13, N'13', 20),
+        (@v1, 14, N'14', 21.9),
+        (@v1, 15, N'15', 24.9),
+        (@v1, 16, N'16', 27.3),
+        (@v1, 17, N'17', 29.1);
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Ingreso personal', 0, 1);
+    DECLARE @v2 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v2, 1, N'1', 336.1),
+        (@v2, 2, N'2', 349.4),
+        (@v2, 3, N'3', 362.9),
+        (@v2, 4, N'4', 383.9),
+        (@v2, 5, N'5', 402.8),
+        (@v2, 6, N'6', 437),
+        (@v2, 7, N'7', 472.2),
+        (@v2, 8, N'8', 510.4),
+        (@v2, 9, N'9', 544.5),
+        (@v2, 10, N'10', 588.1),
+        (@v2, 11, N'11', 630.4),
+        (@v2, 12, N'12', 685.9),
+        (@v2, 13, N'13', 742.8),
+        (@v2, 14, N'14', 801.3),
+        (@v2, 15, N'15', 903.1),
+        (@v2, 16, N'16', 983.6),
+        (@v2, 17, N'17', 1076.7);
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Tasa de desempleo', 0, 2);
+    DECLARE @v3 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v3, 1, N'1', 5.5),
+        (@v3, 2, N'2', 5.5),
+        (@v3, 3, N'3', 6.7),
+        (@v3, 4, N'4', 5.5),
+        (@v3, 5, N'5', 5.7),
+        (@v3, 6, N'6', 5.2),
+        (@v3, 7, N'7', 4.5),
+        (@v3, 8, N'8', 3.8),
+        (@v3, 9, N'9', 3.8),
+        (@v3, 10, N'10', 3.6),
+        (@v3, 11, N'11', 3.5),
+        (@v3, 12, N'12', 4.9),
+        (@v3, 13, N'13', 5.9),
+        (@v3, 14, N'14', 5.6),
+        (@v3, 15, N'15', 4.9),
+        (@v3, 16, N'16', 5.6),
+        (@v3, 17, N'17', 8.5);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SeriePronostico WHERE Nombre = N'Ejemplo: ventas de televisores (estacional)')
+BEGIN
+    INSERT INTO dbo.SeriePronostico (Nombre, Descripcion, Tipo, Metodo, K, Alfa, Pesos, LongitudEstacion, PeriodosFuturos)
+    VALUES (N'Ejemplo: ventas de televisores (estacional)', N'Ejemplo de clase. Dieciséis trimestres con tendencia y estacionalidad. Índices estacionales 0.93, 0.84, 1.09 y 1.14; la tendencia desestacionalizada es T = 5.10 + 0.148·t.', 'serie', 'estacional', NULL, NULL, NULL, 4, 4);
+    DECLARE @s INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Ventas (miles)', 1, 0);
+    DECLARE @v1 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v1, 1, N'2018-T1', 4.8),
+        (@v1, 2, N'2018-T2', 4.1),
+        (@v1, 3, N'2018-T3', 6),
+        (@v1, 4, N'2018-T4', 6.5),
+        (@v1, 5, N'2019-T1', 5.8),
+        (@v1, 6, N'2019-T2', 5.2),
+        (@v1, 7, N'2019-T3', 6.8),
+        (@v1, 8, N'2019-T4', 7.4),
+        (@v1, 9, N'2020-T1', 6),
+        (@v1, 10, N'2020-T2', 5.6),
+        (@v1, 11, N'2020-T3', 7.5),
+        (@v1, 12, N'2020-T4', 7.8),
+        (@v1, 13, N'2021-T1', 6.3),
+        (@v1, 14, N'2021-T2', 5.9),
+        (@v1, 15, N'2021-T3', 8),
+        (@v1, 16, N'2021-T4', 8.4);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SeriePronostico WHERE Nombre = N'Ejemplo: ventas de Comex S.A. (semipromedios)')
+BEGIN
+    INSERT INTO dbo.SeriePronostico (Nombre, Descripcion, Tipo, Metodo, K, Alfa, Pesos, LongitudEstacion, PeriodosFuturos)
+    VALUES (N'Ejemplo: ventas de Comex S.A. (semipromedios)', N'Ejemplo de clase con datos pares: seis años divididos en dos mitades. Yc = 433,333.33 + 44,444.44·x, con x = 3 el pronóstico de 2021 es S/. 566,666.67. Si se quita el año 2015 quedan datos impares y el pronóstico es S/. 538,800.', 'serie', 'semipromedios', NULL, NULL, NULL, NULL, 1);
+    DECLARE @s INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Ventas (S/.)', 1, 0);
+    DECLARE @v1 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v1, 1, N'2015', 220000),
+        (@v1, 2, N'2016', 330000),
+        (@v1, 3, N'2017', 350000),
+        (@v1, 4, N'2018', 410000),
+        (@v1, 5, N'2019', 440000),
+        (@v1, 6, N'2020', 450000);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SeriePronostico WHERE Nombre = N'Ejemplo: ventas de bicicletas (tendencia)')
+BEGIN
+    INSERT INTO dbo.SeriePronostico (Nombre, Descripcion, Tipo, Metodo, K, Alfa, Pesos, LongitudEstacion, PeriodosFuturos)
+    VALUES (N'Ejemplo: ventas de bicicletas (tendencia)', N'Ejemplo de clase. Diez años con tendencia creciente. La recta ajustada es T = 20.4 + 1.1·t y la proyección del año 11 es 32.5 miles de unidades.', 'serie', 'tendencia', NULL, NULL, NULL, NULL, 1);
+    DECLARE @s INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Ventas (miles)', 1, 0);
+    DECLARE @v1 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v1, 1, N'Año 1', 21.6),
+        (@v1, 2, N'Año 2', 22.9),
+        (@v1, 3, N'Año 3', 25.5),
+        (@v1, 4, N'Año 4', 21.9),
+        (@v1, 5, N'Año 5', 23.9),
+        (@v1, 6, N'Año 6', 27.5),
+        (@v1, 7, N'Año 7', 31.5),
+        (@v1, 8, N'Año 8', 29.7),
+        (@v1, 9, N'Año 9', 28.6),
+        (@v1, 10, N'Año 10', 31.4);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SeriePronostico WHERE Nombre = N'Ejemplo: litros de nafta por semana (suavización)')
+BEGIN
+    INSERT INTO dbo.SeriePronostico (Nombre, Descripcion, Tipo, Metodo, K, Alfa, Pesos, LongitudEstacion, PeriodosFuturos)
+    VALUES (N'Ejemplo: litros de nafta por semana (suavización)', N'Ejemplo de clase. Serie estable de 12 semanas. Con promedios móviles de orden 3 el pronóstico de la semana 13 es 19; con suavización exponencial y α = 0.2 es 19.18.', 'serie', 'suavizacion_exponencial', 3, 0.2, N'1,2,3', NULL, 1);
+    DECLARE @s INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.VariablePronostico (IdSerie, Nombre, EsDependiente, Orden) VALUES (@s, N'Litros (miles)', 1, 0);
+    DECLARE @v1 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ObservacionPronostico (IdVariable, Periodo, Etiqueta, Valor) VALUES
+        (@v1, 1, N'Semana 1', 17),
+        (@v1, 2, N'Semana 2', 21),
+        (@v1, 3, N'Semana 3', 19),
+        (@v1, 4, N'Semana 4', 23),
+        (@v1, 5, N'Semana 5', 18),
+        (@v1, 6, N'Semana 6', 16),
+        (@v1, 7, N'Semana 7', 20),
+        (@v1, 8, N'Semana 8', 18),
+        (@v1, 9, N'Semana 9', 22),
+        (@v1, 10, N'Semana 10', 20),
+        (@v1, 11, N'Semana 11', 15),
+        (@v1, 12, N'Semana 12', 22);
+END
+GO
+
+-- ---------- MÓDULO: PROGRAMACIÓN DINÁMICA ----------
+-- Casos de práctica del tema (los mismos que resuelven las diapositivas del curso).
+-- Se insertan en orden inverso para que el primero del tema aparezca primero en la lista.
+
+IF NOT EXISTS (SELECT 1 FROM dbo.ProblemaPD WHERE Nombre = N'Ejemplo: repartidor de leche (PD probabilística)')
+BEGIN
+    INSERT INTO dbo.ProblemaPD (Nombre, Descripcion, Tipo, Objetivo, Sentido, Origen, Destino, Recurso, Combinar, Fuente, Precio, Sobrante, Capacidad)
+    VALUES (N'Ejemplo: repartidor de leche (PD probabilística)', N'Ejemplo 2 de clase. Se reparten 6 galones entre tres clientes con demanda aleatoria. Cada galón vendido deja 2 y cada galón sobrante 0.5. El ingreso esperado máximo es 9.75 repartiendo 1, 3 y 2 galones.', 'asignacion', 'max', NULL, NULL, NULL, 6, 'suma', 'demanda', 2, 0.5, NULL);
+    DECLARE @p INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Cliente 1', 0, 3, NULL, NULL);
+    DECLARE @e1 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ValorPD (IdEtapa, Cantidad, Valor, Probabilidad) VALUES
+        (@e1, 1, NULL, 0.6),
+        (@e1, 2, NULL, 0),
+        (@e1, 3, NULL, 0.4);
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Cliente 2', 1, 3, NULL, NULL);
+    DECLARE @e2 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ValorPD (IdEtapa, Cantidad, Valor, Probabilidad) VALUES
+        (@e2, 1, NULL, 0.5),
+        (@e2, 2, NULL, 0.1),
+        (@e2, 3, NULL, 0.4);
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Cliente 3', 2, 3, NULL, NULL);
+    DECLARE @e3 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ValorPD (IdEtapa, Cantidad, Valor, Probabilidad) VALUES
+        (@e3, 1, NULL, 0.4),
+        (@e3, 2, NULL, 0.3),
+        (@e3, 3, NULL, 0.3);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.ProblemaPD WHERE Nombre = N'Ejemplo: asignación de científicos (PD probabilística)')
+BEGIN
+    INSERT INTO dbo.ProblemaPD (Nombre, Descripcion, Tipo, Objetivo, Sentido, Origen, Destino, Recurso, Combinar, Fuente, Precio, Sobrante, Capacidad)
+    VALUES (N'Ejemplo: asignación de científicos (PD probabilística)', N'Ejemplo 1 de clase. Se asignan 2 científicos adicionales a tres equipos para minimizar la probabilidad de que los tres fracasen. Como las probabilidades se multiplican, el resultado óptimo es 0.06 asignando 1 científico al equipo A y 1 al equipo C.', 'asignacion', 'min', NULL, NULL, NULL, 2, 'producto', 'tabla', NULL, NULL, NULL);
+    DECLARE @p INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Equipo A', 0, 2, NULL, NULL);
+    DECLARE @e1 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ValorPD (IdEtapa, Cantidad, Valor, Probabilidad) VALUES
+        (@e1, 0, 0.4, NULL),
+        (@e1, 1, 0.2, NULL),
+        (@e1, 2, 0.15, NULL);
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Equipo B', 1, 2, NULL, NULL);
+    DECLARE @e2 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ValorPD (IdEtapa, Cantidad, Valor, Probabilidad) VALUES
+        (@e2, 0, 0.6, NULL),
+        (@e2, 1, 0.4, NULL),
+        (@e2, 2, 0.2, NULL);
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Equipo C', 2, 2, NULL, NULL);
+    DECLARE @e3 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ValorPD (IdEtapa, Cantidad, Valor, Probabilidad) VALUES
+        (@e3, 0, 0.8, NULL),
+        (@e3, 1, 0.5, NULL),
+        (@e3, 2, 0.3, NULL);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.ProblemaPD WHERE Nombre = N'Ejemplo: asignación de 3 personas a 3 tareas')
+BEGIN
+    INSERT INTO dbo.ProblemaPD (Nombre, Descripcion, Tipo, Objetivo, Sentido, Origen, Destino, Recurso, Combinar, Fuente, Precio, Sobrante, Capacidad)
+    VALUES (N'Ejemplo: asignación de 3 personas a 3 tareas', N'Caso de clase de asignación de recursos. Se reparten 3 trabajadores entre las tareas A, B y C, con un máximo de 2 por tarea, para maximizar la utilidad total.', 'asignacion', 'max', NULL, NULL, NULL, 3, 'suma', 'tabla', NULL, NULL, NULL);
+    DECLARE @p INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Tarea A', 0, 2, NULL, NULL);
+    DECLARE @e1 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ValorPD (IdEtapa, Cantidad, Valor, Probabilidad) VALUES
+        (@e1, 0, 0, NULL),
+        (@e1, 1, 30, NULL),
+        (@e1, 2, 45, NULL);
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Tarea B', 1, 2, NULL, NULL);
+    DECLARE @e2 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ValorPD (IdEtapa, Cantidad, Valor, Probabilidad) VALUES
+        (@e2, 0, 0, NULL),
+        (@e2, 1, 20, NULL),
+        (@e2, 2, 35, NULL);
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Tarea C', 2, 2, NULL, NULL);
+    DECLARE @e3 INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ValorPD (IdEtapa, Cantidad, Valor, Probabilidad) VALUES
+        (@e3, 0, 0, NULL),
+        (@e3, 1, 25, NULL),
+        (@e3, 2, 40, NULL);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.ProblemaPD WHERE Nombre = N'Ejemplo: carga de un barco (mochila)')
+BEGIN
+    INSERT INTO dbo.ProblemaPD (Nombre, Descripcion, Tipo, Objetivo, Sentido, Origen, Destino, Recurso, Combinar, Fuente, Precio, Sobrante, Capacidad)
+    VALUES (N'Ejemplo: carga de un barco (mochila)', N'Caso de clase. Un barco de 4 toneladas puede cargarse con tres artículos de pesos 2, 3 y 1 Tm e ingresos 31, 47 y 14 (miles). El objetivo es maximizar el ingreso total.', 'mochila', 'max', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 4);
+    DECLARE @p INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Artículo 1', 0, NULL, 2, 31);
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Artículo 2', 1, NULL, 3, 47);
+    INSERT INTO dbo.EtapaPD (IdProblema, Nombre, Orden, Maximo, Peso, Ingreso) VALUES (@p, N'Artículo 3', 2, NULL, 1, 14);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.ProblemaPD WHERE Nombre = N'Ejemplo: ruta más corta por etapas (diligencia)')
+BEGIN
+    INSERT INTO dbo.ProblemaPD (Nombre, Descripcion, Tipo, Objetivo, Sentido, Origen, Destino, Recurso, Combinar, Fuente, Precio, Sobrante, Capacidad)
+    VALUES (N'Ejemplo: ruta más corta por etapas (diligencia)', N'Caso clásico de PD determinista: una red de 4 etapas entre A y J. La ruta más corta mide 11 y pasa por A-C-E-H-J. Se puede resolver con recursión hacia atrás o hacia adelante y da el mismo resultado.', 'ruta', 'min', 'atras', N'A', N'J', NULL, NULL, NULL, NULL, NULL, NULL);
+    DECLARE @p INT = SCOPE_IDENTITY();
+    INSERT INTO dbo.ArcoPD (IdProblema, Desde, Hasta, Distancia) VALUES
+        (@p, N'A', N'B', 2),
+        (@p, N'A', N'C', 4),
+        (@p, N'A', N'D', 3),
+        (@p, N'B', N'E', 7),
+        (@p, N'B', N'F', 4),
+        (@p, N'B', N'G', 6),
+        (@p, N'C', N'E', 3),
+        (@p, N'C', N'F', 2),
+        (@p, N'C', N'G', 4),
+        (@p, N'D', N'E', 4),
+        (@p, N'D', N'F', 1),
+        (@p, N'D', N'G', 5),
+        (@p, N'E', N'H', 1),
+        (@p, N'E', N'I', 4),
+        (@p, N'F', N'H', 6),
+        (@p, N'F', N'I', 3),
+        (@p, N'G', N'H', 3),
+        (@p, N'G', N'I', 3),
+        (@p, N'H', N'J', 3),
+        (@p, N'I', N'J', 4);
+END
 GO
 

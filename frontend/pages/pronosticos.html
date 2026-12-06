@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pronósticos | Sistema de Decisiones</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/pronosticos.css">
+  <link rel="stylesheet" href="../css/print.css" media="print">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">IO</span> Sistema de Decisiones</a>
+      <nav class="nav">
+        <a href="../index.html">Inicio</a>
+        <a href="pert.html">PERT/CPM</a>
+        <a href="inventario.html">Inventarios</a>
+        <a href="decisiones.html">Teoría de decisiones</a>
+        <a href="colas.html">Teoría de colas</a>
+        <a href="pronosticos.html" class="active">Pronósticos</a>
+        <a href="pd.html">Programación dinámica</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Pronósticos</h1>
+    <p class="page-sub">Estima las ventas o la demanda futura a partir de datos históricos: métodos de suavización, proyección de la tendencia, estacionalidad y análisis de regresión.</p>
+
+    <section class="card toolbar no-print">
+      <div class="toolbar-select">
+        <label for="selGuardados">Conjunto guardado</label>
+        <select id="selGuardados"></select>
+      </div>
+      <div class="toolbar-select">
+        <label for="selEjemplos">Casos de práctica</label>
+        <select id="selEjemplos"><option value="">— Cargar un ejemplo —</option></select>
+      </div>
+      <div class="toolbar-botones">
+        <button type="button" class="btn btn-ghost" id="btnNuevo">Nuevo</button>
+        <button type="button" class="btn" id="btnGuardar">Guardar</button>
+        <button type="button" class="btn btn-ghost" id="btnImprimir">Imprimir informe</button>
+        <button type="button" class="btn btn-danger" id="btnEliminar">Eliminar</button>
+      </div>
+    </section>
+
+    <div class="tabs no-print" role="tablist">
+      <button type="button" class="tab activa" data-tab="serie" role="tab">Serie de tiempo</button>
+      <button type="button" class="tab" data-tab="regresion" role="tab">Regresión</button>
+    </div>
+
+    <!-- =============== VISTA 1: SERIE DE TIEMPO =============== -->
+    <div id="vistaSerie">
+      <section class="card seccion">
+        <h2>1. Datos históricos</h2>
+        <div class="form-row">
+          <div class="campo-ancho">
+            <label for="sNombre">Nombre</label>
+            <input type="text" id="sNombre" data-s="nombre" maxlength="150" placeholder="Ej.: Ventas trimestrales">
+          </div>
+          <div>
+            <label for="sVariable">Variable</label>
+            <input type="text" id="sVariable" data-s="variable" maxlength="50" placeholder="Ej.: Ventas (miles)">
+          </div>
+          <div>
+            <label for="sFuturos">Periodos a pronosticar</label>
+            <input type="number" id="sFuturos" data-s="periodosFuturos" min="1" max="60" step="1" value="1">
+          </div>
+        </div>
+        <label for="sDescripcion">Descripción (opcional)</label>
+        <input type="text" id="sDescripcion" data-s="descripcion" maxlength="500" placeholder="Describe brevemente la serie">
+
+        <div class="datos-serie">
+          <div>
+            <div id="tablaDatos"></div>
+            <div class="acciones no-print">
+              <button type="button" class="btn btn-ghost btn-sm" data-accion="add-obs">+ Periodo</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-accion="limpiar-obs">Vaciar</button>
+            </div>
+          </div>
+          <div class="no-print">
+            <label for="sPegar">Pegar datos</label>
+            <textarea id="sPegar" rows="7" placeholder="Un valor por línea.&#10;También admite &quot;etiqueta, valor&quot;:&#10;2015, 220000&#10;2016, 330000"></textarea>
+            <button type="button" class="btn btn-ghost btn-sm" data-accion="pegar">Usar estos datos</button>
+            <p class="ayuda">Reemplaza la tabla con los valores pegados. Sirve para copiar desde Excel.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card seccion">
+        <h2>2. Método</h2>
+        <div class="form-row">
+          <div class="campo-ancho">
+            <label for="sMetodo">Método de pronóstico</label>
+            <select id="sMetodo" data-s="metodo">
+              <optgroup label="Suavización (series estables)">
+                <option value="promedio_movil">Promedios móviles simples</option>
+                <option value="promedio_movil_ponderado">Promedios móviles ponderados</option>
+                <option value="suavizacion_exponencial">Suavización exponencial</option>
+              </optgroup>
+              <optgroup label="Tendencia">
+                <option value="tendencia">Proyección de la tendencia (mínimos cuadrados)</option>
+                <option value="semipromedios">Semipromedios</option>
+              </optgroup>
+              <optgroup label="Estacionalidad">
+                <option value="estacional">Estacional (tendencia ajustada)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div data-campo="k">
+            <label for="sK">k · Orden del promedio móvil</label>
+            <input type="number" id="sK" data-s="k" min="1" step="1" placeholder="Ej.: 3">
+          </div>
+          <div data-campo="pesos">
+            <label for="sPesos">Pesos (del más antiguo al más reciente)</label>
+            <input type="text" id="sPesos" data-s="pesos" placeholder="Ej.: 1, 2, 3">
+          </div>
+          <div data-campo="alfa">
+            <label for="sAlfa">α · Constante de suavización: <strong id="sAlfaTexto">0.20</strong></label>
+            <input type="range" id="sAlfa" data-s="alfa" min="0.05" max="1" step="0.05" value="0.2">
+          </div>
+          <div data-campo="estacion">
+            <label for="sEstacion">L · Periodos por estación</label>
+            <input type="number" id="sEstacion" data-s="longitudEstacion" min="2" step="1" placeholder="Ej.: 4 (trimestres)">
+          </div>
+        </div>
+        <div class="alert alert-ok ayuda-metodo" id="ayudaMetodo"></div>
+      </section>
+
+      <section class="seccion">
+        <h2>3. Resultados</h2>
+        <p class="solo-impresion" id="infoImpresion"></p>
+        <div id="mensajeSerie"></div>
+
+        <div id="resultadosSerie" hidden>
+          <div class="card recomendacion" id="resumenSerie"></div>
+          <div class="kpis" id="kpisSerie"></div>
+
+          <div class="card seccion-interna">
+            <h3>Gráfico de la serie</h3>
+            <div class="grafico"><canvas id="grafSerie"></canvas></div>
+          </div>
+
+          <div class="card seccion-interna" id="bloqueDetalle" hidden>
+            <h3 id="tituloDetalle">Detalle del método</h3>
+            <div id="detalleMetodo"></div>
+          </div>
+
+          <div class="card seccion-interna">
+            <h3>Tabla de pronósticos y errores</h3>
+            <div id="tablaResultados"></div>
+            <p class="ayuda">Error = valor real − pronóstico. Los primeros periodos no tienen pronóstico porque el método todavía no dispone de datos suficientes.</p>
+          </div>
+
+          <div class="card seccion-interna" id="bloqueComparacion">
+            <h3>Comparación de métodos</h3>
+            <div id="tablaComparacion"></div>
+            <p class="ayuda" id="notaComparacion"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =============== VISTA 2: REGRESIÓN =============== -->
+    <div id="vistaRegresion" hidden>
+      <section class="card seccion">
+        <h2>1. Datos</h2>
+        <div class="form-row">
+          <div class="campo-ancho">
+            <label for="rNombre">Nombre</label>
+            <input type="text" id="rNombre" data-r="nombre" maxlength="150" placeholder="Ej.: Ventas vs ingreso">
+          </div>
+          <div>
+            <label for="rDependiente">Variable dependiente (Y)</label>
+            <input type="text" id="rDependiente" data-r="dependiente" maxlength="50" placeholder="Ej.: Ventas">
+          </div>
+        </div>
+        <label for="rDescripcion">Descripción (opcional)</label>
+        <input type="text" id="rDescripcion" data-r="descripcion" maxlength="500" placeholder="Describe brevemente el problema">
+
+        <p class="ayuda">Cada fila es una observación. Las columnas X son las variables explicativas; sus nombres se pueden editar en la cabecera.</p>
+        <div id="tablaRegresion"></div>
+        <div class="acciones no-print">
+          <button type="button" class="btn btn-ghost btn-sm" data-accion="add-fila">+ Observación</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-accion="add-var">+ Variable X</button>
+        </div>
+      </section>
+
+      <section class="card seccion">
+        <h2>2. Predicciones <span class="opcional">(opcional)</span></h2>
+        <p class="ayuda">Valores de las variables X para los que se quiere estimar Y.</p>
+        <div id="tablaPredicciones"></div>
+        <div class="acciones no-print">
+          <button type="button" class="btn btn-ghost btn-sm" data-accion="add-pred">+ Predicción</button>
+        </div>
+      </section>
+
+      <section class="seccion">
+        <h2>3. Resultados</h2>
+        <p class="solo-impresion" id="infoImpresionReg"></p>
+        <div id="mensajeRegresion"></div>
+
+        <div id="resultadosRegresion" hidden>
+          <div class="card recomendacion" id="resumenRegresion"></div>
+          <div class="kpis" id="kpisRegresion"></div>
+
+          <div class="card seccion-interna">
+            <h3>Coeficientes</h3>
+            <div id="tablaCoeficientes"></div>
+            <p class="ayuda">H₀: el coeficiente es cero (la variable no explica Y). Si el valor p es menor que 0.05, se rechaza H₀ y la variable sí aporta al modelo.</p>
+          </div>
+
+          <div class="card seccion-interna">
+            <h3>Significación global (prueba F)</h3>
+            <div id="bloqueF"></div>
+          </div>
+
+          <div class="card seccion-interna" id="bloqueResultadoPred" hidden>
+            <h3>Predicciones</h3>
+            <div id="tablaResultadoPred"></div>
+          </div>
+
+          <div class="grid grid-2 graficos">
+            <div class="card">
+              <h3>Valores reales y estimados</h3>
+              <div class="grafico"><canvas id="grafRegresion"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Residuos</h3>
+              <div class="grafico"><canvas id="grafResiduos"></canvas></div>
+              <p class="ayuda">Si el modelo es adecuado, los residuos se reparten alrededor de cero sin ningún patrón.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="../js/common/api.js"></script>
+  <script src="../js/common/ui.js"></script>
+  <script src="../js/common/charts.js"></script>
+  <script src="../js/pronosticos/serie.js"></script>
+  <script src="../js/pronosticos/regresion.js"></script>
+  <script src="../js/pronosticos/pronosticos.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => { Pronosticos.iniciar(); });
+  </script>
+</body>
+</html>

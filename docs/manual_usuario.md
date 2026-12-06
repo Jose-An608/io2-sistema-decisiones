@@ -6,7 +6,7 @@ Sistema de apoyo a la toma de decisiones · Investigación Operativa II
 
 1. **Sistema en línea**: abrir **https://io2-sistema-decisiones.onrender.com**. Al usar el plan gratuito, el servicio se suspende tras 15 minutos sin uso y la primera visita puede tardar cerca de un minuto en cargar; esperar sin recargar la página.
 2. **Instalación local** (opcional): tener el servidor en marcha (`npm start`) y la base de datos creada (ver `README.md`), y abrir **http://localhost:3000**.
-3. El portal muestra cuatro tarjetas: **PERT/CPM**, **Inventarios**, **Teoría de decisiones** y **Teoría de colas**.
+3. El portal muestra seis tarjetas: **PERT/CPM**, **Inventarios**, **Teoría de decisiones**, **Teoría de colas**, **Pronósticos** y **Programación dinámica**.
 4. Cada módulo tiene su propia página; el enlace superior permite volver al portal.
 
 **Convenciones generales**
@@ -164,7 +164,79 @@ Se calculan solos al cambiar un dato:
 
 ---
 
-## 6. Problemas frecuentes
+## 6. Módulo Pronósticos
+
+Estima las ventas o la demanda de periodos futuros a partir de datos históricos. Tiene dos pestañas: **Serie de tiempo** y **Regresión**.
+
+### 6.1 Serie de tiempo
+
+1. **Datos históricos**: escribir el nombre, el nombre de la variable (por ejemplo, "Ventas (miles)") y cuántos periodos se quieren pronosticar. La tabla admite una etiqueta por periodo (2015, Semana 3, 2020-T1...). Con **+ Periodo** se añaden filas y con **×** se quitan. El recuadro **Pegar datos** reemplaza la tabla con valores copiados de Excel: un valor por línea, o `etiqueta, valor`.
+2. **Método**: al elegirlo se muestran solo sus parámetros y una explicación breve.
+   - **Promedios móviles simples**: promedio de las últimas **k** observaciones. Para series estables.
+   - **Promedios móviles ponderados**: cada observación lleva un peso; el primero es el del dato más antiguo.
+   - **Suavización exponencial**: `F(t+1) = α·Y(t) + (1 − α)·F(t)`. Un α pequeño reacciona poco al ruido; uno grande se ajusta más rápido.
+   - **Proyección de la tendencia**: recta `Y = a + b·t` por mínimos cuadrados. Para series que crecen o decrecen.
+   - **Semipromedios**: divide la serie en dos mitades; con datos impares el valor central se reparte entre ambas.
+   - **Estacional**: calcula un índice por estación (razón al promedio móvil centrado), desestacionaliza, ajusta la tendencia y vuelve a aplicar el índice. Hay que indicar cuántos periodos tiene una estación (4 trimestres, 12 meses).
+3. **Resultados** (se recalculan solos):
+   - Pronóstico del siguiente periodo y **medidas de error**: ME (sesgo), MAD, MSE, RMSE y MAPE.
+   - **Gráfico** con los valores reales y los pronosticados.
+   - **Detalle del método**: las sumas y el cálculo de a y b en tendencia; los semipromedios paso a paso; y en el estacional la tabla de índices, promedios móviles centrados y datos desestacionalizados.
+   - **Tabla de pronósticos y errores** periodo a periodo; las filas de los periodos futuros aparecen resaltadas.
+   - **Comparación de métodos**: aplica todos los métodos a los mismos datos y marca el de menor MAD. También indica el α que minimiza el MSE.
+
+### 6.2 Regresión
+
+1. **Datos**: nombre de la variable dependiente (Y) y una fila por observación. Con **+ Variable X** se añaden variables explicativas (regresión múltiple) y sus nombres se editan en la cabecera de la tabla.
+2. **Predicciones** (opcional): valores de las X para los que se quiere estimar Y. Las predicciones incompletas se ignoran.
+3. **Resultados**:
+   - La **ecuación estimada** y el **R²**, el R² ajustado, la correlación (solo con una variable), el error estándar y los grados de libertad.
+   - **Coeficientes** con su error estándar, su estadístico t y su valor p. Si el valor p es menor que 0.05, la variable aporta al modelo.
+   - **Significación global (prueba F)** con la tabla de sumas de cuadrados.
+   - **Gráficos** de valores reales frente a estimados y de residuos. Si el modelo es adecuado, los residuos no muestran ningún patrón.
+
+### 6.3 Casos de práctica
+
+**Casos de práctica** carga seis ejemplos resueltos en clase: nafta (suavización), bicicletas (tendencia), Comex S.A. (semipromedios), televisores (estacional), Novak Corporation y grado de estrés (regresión múltiple). **Guardar**, **Nuevo**, **Eliminar** e **Imprimir informe** funcionan igual que en los otros módulos.
+
+---
+
+## 7. Módulo Programación dinámica
+
+Resuelve problemas en los que se decide por etapas, aplicando el principio de optimalidad de Bellman: lo mejor desde la etapa actual depende solo del estado en que se está, no de cómo se llegó a él. Tiene tres pestañas.
+
+### 7.1 Ruta más corta
+
+1. Escribir el **nodo de origen** y el **nodo de destino**, y elegir la **recursión**: hacia atrás (empieza en el destino) o hacia adelante (empieza en el origen). Las dos llegan al mismo resultado; la tabla de cálculos cambia.
+2. En **Tramos de la red**, una fila por tramo con su nodo inicial, su nodo final y su distancia. Los tramos deben avanzar siempre hacia el destino: si hay un ciclo, el sistema avisa.
+3. Los resultados muestran la distancia óptima, la ruta dibujada nodo por nodo, la tabla de tramos con el acumulado y las **tablas de cada etapa** con todas las opciones evaluadas y la decisión elegida.
+4. También se puede buscar la ruta **más larga** cambiando el objetivo.
+
+### 7.2 Asignación de recursos
+
+Sirve tanto para la programación dinámica determinista como para la probabilística.
+
+1. Indicar el **recurso total disponible** (un número entero: personas, científicos, galones, millones a invertir).
+2. Elegir cómo se combinan las contribuciones:
+   - **Se suman**: utilidades, ingresos o costos.
+   - **Se multiplican**: probabilidades. Es el caso de la programación dinámica probabilística, por ejemplo minimizar la probabilidad de que todos los equipos fracasen.
+3. Elegir el **objetivo** (maximizar o minimizar) y de dónde sale el rendimiento de cada etapa:
+   - **Se conoce**: se escribe en la tabla el rendimiento de asignar 0, 1, 2… unidades a cada etapa.
+   - **Demanda aleatoria**: se escribe la distribución de la demanda de cada etapa (con probabilidades que sumen 1) más el ingreso por unidad vendida y el valor de cada unidad sobrante. El sistema calcula el **rendimiento esperado** de cada cantidad y lo muestra en su propia tabla.
+4. Los resultados indican cuánto asignar en cada etapa, el valor óptimo y las tablas f(s) de cada etapa, con la celda elegida resaltada.
+
+### 7.3 Mochila
+
+1. Indicar la **capacidad total** (en peso) y, para cada artículo, su **peso unitario** (entero), su **ingreso unitario** y, si lo tiene, el **máximo de unidades**. Si se deja vacío, solo lo limita la capacidad.
+2. El resultado dice cuántas unidades de cada artículo cargar, el peso usado y el ingreso máximo, con las tablas de cada etapa.
+
+### 7.4 Casos de práctica
+
+**Casos de práctica** carga cinco ejemplos: la red de la diligencia, la carga de un barco, la asignación de 3 personas a 3 tareas, la asignación de científicos y el repartidor de leche. Los dos últimos son los ejemplos probabilísticos resueltos en clase. **Guardar**, **Nuevo**, **Eliminar** e **Imprimir informe** funcionan igual que en los otros módulos.
+
+---
+
+## 8. Problemas frecuentes
 
 | Problema | Solución |
 |---|---|
@@ -172,4 +244,6 @@ Se calculan solos al cambiar un dato:
 | `ok:false` con error de conexión | Revisar `.env` (servidor, base, autenticación) y que SQL Server esté en ejecución |
 | Los gráficos no aparecen | Los gráficos usan Chart.js desde internet; comprobar la conexión (las tablas y cálculos funcionan igual) |
 | "Las probabilidades deben sumar 1" | Ajustar las probabilidades de los estados o de las ramas del nodo de azar |
+| "Las variables explicativas están relacionadas entre sí" | En la regresión, dos columnas X son proporcionales; quitar una de ellas |
+| "La red tiene un ciclo" | En la ruta más corta, algún tramo retrocede; revisar los nodos de cada fila |
 | No se puede eliminar un proveedor/producto | Tiene movimientos u órdenes asociados |

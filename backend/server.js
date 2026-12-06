@@ -26,6 +26,8 @@ app.use('/api/pert', require('./routes/pert.routes'));
 app.use('/api/inventario', require('./routes/inventario.routes'));
 app.use('/api/decisiones', require('./routes/decisiones.routes'));
 app.use('/api/colas', require('./routes/colas.routes'));
+app.use('/api/pronosticos', require('./routes/pronosticos.routes'));
+app.use('/api/pd', require('./routes/pd.routes'));
 
 // Prueba de conexión con la base de datos
 app.get('/api/health', async (req, res) => {
